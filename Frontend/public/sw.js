@@ -13,6 +13,14 @@
 //                     Authorization, toute autre origine — jamais intercepté
 //                     ni mis en cache, passe directement au réseau natif.
 
+// Remplacé automatiquement par `npm run build` (postbuild, voir
+// scripts/inject-sw-build-id.mjs) avec l'identifiant du build Next.js
+// courant (.next/BUILD_ID). Sans ça, le nom du cache ne change jamais entre
+// deux builds, et l'activation ci-dessous (qui supprime les caches dont le
+// nom diffère de STATIC_CACHE) ne nettoie donc jamais rien : les chunks
+// /_next/static/* d'anciens builds s'accumulent indéfiniment. Valeur
+// ci-dessous = repli pour `next dev`, où le service worker n'est de toute
+// façon jamais enregistré (cf. ServiceWorkerRegister.tsx).
 const CACHE_VERSION = 'alloappart-v1';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const OFFLINE_URL = '/offline';

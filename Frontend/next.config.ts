@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { buildServerActionsExperimentalConfig } from './src/lib/serverActionsConfig';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -34,6 +35,20 @@ if (process.env.NODE_ENV === 'development') {
     ...(nextConfig.allowedDevOrigins ?? []),
     '*.devtunnels.ms',
   ];
+}
+
+// Tunnel en PRODUCTION (build de recette testé via un lien devtunnels.ms) :
+// `allowedDevOrigins` ci-dessus n'a aucun effet en production — Next.js
+// l'ignore totalement hors développement. Les Server Actions (déconnexion
+// Clerk, changement de langue...) ont leur propre garde Origin/Host,
+// configurable uniquement via `experimental.serverActions.allowedOrigins`
+// (détail et constat empirique du `localhost:3000` à allowlister dans
+// src/lib/serverActionsConfig.ts). Actif UNIQUEMENT quand
+// `ALLOW_DEV_TUNNELS=true` au moment du build — outil de recette, jamais en
+// vraie production.
+const serverActionsExperimental = buildServerActionsExperimentalConfig(process.env);
+if (serverActionsExperimental) {
+  nextConfig.experimental = serverActionsExperimental;
 }
 
 export default withNextIntl(nextConfig);
